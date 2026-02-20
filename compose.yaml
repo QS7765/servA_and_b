@@ -1,0 +1,33 @@
+version: "3.9"
+
+services:
+  postgres-db:
+    image: postgres:15
+    environment:
+      POSTGRES_USER: user
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: app_db
+    ports:
+      - "5432:5432"
+
+  service-a:
+    build: ./service_A
+    ports:
+      - "8080:8080"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres-db:5432/app_db
+      SPRING_DATASOURCE_USERNAME: user
+      SPRING_DATASOURCE_PASSWORD: password
+      SPRING_JPA_HIBERNATE_DDL_AUTO: update
+      INTERNAL_TOKEN: secret123
+      JWT_SECRET: your_super_secret_key_at_least_32_characters_long
+    depends_on:
+      - postgres-db
+      - service-b
+
+  service-b:
+    build: ./service_B
+    ports:
+      - "8081:8081"
+    environment:
+        INTERNAL_TOKEN: secret123
